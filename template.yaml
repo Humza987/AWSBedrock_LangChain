@@ -1,0 +1,55 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Globals:
+  Api:
+    Cors:
+      AllowMethods: "'POST,OPTIONS'"
+      AllowHeaders: "'Content-Type,Authorization'"
+      AllowOrigin: "'*'"
+
+Resources:
+  ServerlessRestApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: Prod
+      Auth:
+        DefaultAuthorizer: NONE
+
+  AMLRagFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      FunctionName: aml-rag-lambda
+      Timeout: 60
+      MemorySize: 1024
+      Environment:
+        Variables:
+          KB_ID: "U0RWIBUYIU"
+      Policies:
+        - AmazonBedrockFullAccess
+        - AmazonS3FullAccess
+        - CloudWatchLogsFullAccess
+        - Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action:
+                - bedrock:Retrieve
+                - bedrock:RetrieveAndGenerate
+              Resource: "*"
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ServerlessRestApi
+            Path: /query
+            Method: post
+    Metadata:
+      DockerTag: python3.10-v1
+      DockerContext: ./src
+      Dockerfile: Dockerfile
+
+Outputs:
+  ApiUrl:
+    Description: "Invoke URL for the API"
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/query"

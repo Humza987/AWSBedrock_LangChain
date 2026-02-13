@@ -1,0 +1,12 @@
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "aml-rag-stack"
+resolve_s3 = true
+s3_prefix = "aml-rag-stack"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+image_repositories = ["AMLRagFunction=872979777793.dkr.ecr.us-east-1.amazonaws.com/amlragstack3e5a0ebf/amlragfunction9f71e883repo"]
+
+[default.global.parameters]
+region = "us-east-1"

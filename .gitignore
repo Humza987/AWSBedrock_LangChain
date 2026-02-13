@@ -1,1 +1,8 @@
+.env
+__pycache__/
 *.pyc
+vectorstore/
+*.tmp
+.streamlit/
+venv/
+layer/

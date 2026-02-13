@@ -1,0 +1,10 @@
+vectorstore/
+__pycache__/
+*.pyc
+.env
+.streamlit/
+venv/
+aml-rag
+*.egg-info
+.pytest_cache
+tests/
