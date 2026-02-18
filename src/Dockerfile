@@ -1,14 +1,12 @@
 FROM public.ecr.aws/lambda/python:3.10
 
-# Copy requirements
 COPY requirements.txt ${LAMBDA_TASK_ROOT}/
 
-# Install dependencies
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r ${LAMBDA_TASK_ROOT}/requirements.txt
 
-# Copy function code
+# Copy BOTH handlers
 COPY lambda_function.py ${LAMBDA_TASK_ROOT}/
+COPY agent_handler.py ${LAMBDA_TASK_ROOT}/
 
-# Set the CMD to your handler
-CMD ["lambda_function.lambda_handler"]
+CMD ["agent_handler.lambda_handler"]

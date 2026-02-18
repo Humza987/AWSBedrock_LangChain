@@ -1,4 +1,5 @@
 langchain-aws
 langchain-core
+langgraph
 boto3
 pydantic

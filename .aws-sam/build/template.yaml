@@ -1,18 +1,6 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
-Globals:
-  Api:
-    Cors:
-      AllowMethods: '''POST,OPTIONS'''
-      AllowHeaders: '''Content-Type,Authorization'''
-      AllowOrigin: '''*'''
 Resources:
-  ServerlessRestApi:
-    Type: AWS::Serverless::Api
-    Properties:
-      StageName: Prod
-      Auth:
-        DefaultAuthorizer: NONE
   AMLRagFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -23,23 +11,25 @@ Resources:
       Environment:
         Variables:
           KB_ID: U0RWIBUYIU
+          S3_BUCKET: aml-rag-documents
       Policies:
       - AmazonBedrockFullAccess
       - AmazonS3FullAccess
       - CloudWatchLogsFullAccess
-      - Version: '2012-10-17'
-        Statement:
+      - Statement:
         - Effect: Allow
           Action:
           - bedrock:Retrieve
           - bedrock:RetrieveAndGenerate
+          - bedrock:InvokeModel
+          - xray:PutTraceSegments
+          - xray:PutTelemetryRecords
           Resource: '*'
+      Tracing: Active
       Events:
         ApiEvent:
           Type: Api
           Properties:
-            RestApiId:
-              Ref: ServerlessRestApi
             Path: /query
             Method: post
       ImageUri: amlragfunction:python3.10-v1
@@ -50,6 +40,6 @@ Resources:
       SamResourceId: AMLRagFunction
 Outputs:
   ApiUrl:
-    Description: Invoke URL for the API
+    Description: API Gateway endpoint
     Value:
       Fn::Sub: https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/query
